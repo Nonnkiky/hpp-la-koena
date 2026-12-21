@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Hitung HPP</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f6b4a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f6f1;--card:#fff;--ink:#14261c;--mute:#5d6f64;--line:#d9e2d9;--acc:#1f6b4a;--accink:#fff;--soft:#e4efe7;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a14;--card:#17251c;--ink:#e8f0ea;--mute:#9bb0a2;--line:#2a3d31;--acc:#5fc08e;--accink:#08150d;--soft:#1d3226;--bad:#f2b8b5}}
+:root[data-theme="dark"]{--bg:#0f1a14;--card:#17251c;--ink:#e8f0ea;--mute:#9bb0a2;--line:#2a3d31;--acc:#5fc08e;--accink:#08150d;--soft:#1d3226;--bad:#f2b8b5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:24px;margin:6px 0 2px;letter-spacing:-.3px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}
+input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ing{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;background:var(--bg)}
+.ing .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.ing input{background:var(--card)}
+.ing .top{display:flex;gap:6px;margin-bottom:4px}
+.ing .cost{font-size:13px;color:var(--mute);margin-top:4px;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 12px}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
+button.x{padding:4px 9px;color:var(--bad)}
+.res{background:var(--acc);color:var(--accink);border-radius:14px;padding:16px;margin-bottom:12px}
+.res .big{font-size:34px;font-weight:800;letter-spacing:-1px}
+.res .l{font-size:13px;opacity:.85}
+.res .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.res .g b{font-size:18px;display:block}
+.warn{background:var(--soft);border-radius:9px;padding:8px 10px;font-size:13px;margin-top:8px;color:var(--ink)}
+.saved{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.saved:first-of-type{border-top:0}
+.saved small{color:var(--mute);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chips button{padding:6px 10px;font-size:14px}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0;width:100%}
+.nota{font-family:"Courier New",monospace;font-size:13px;background:#fff;color:#000;border:1px dashed #888;border-radius:6px;padding:12px;margin-top:10px}
+.nota .r{display:flex;justify-content:space-between;gap:8px}.nota hr{border:0;border-top:1px dashed #888;margin:6px 0}
+@media print{body *{visibility:hidden}#nota,#nota *{visibility:visible}#nota{position:absolute;left:0;top:0;width:100%;border:0}}
+</style>
+</head>
+<body>
+<h1>Hitung HPP</h1>
+<p class="sub">Isi bahan dan biaya, harga jual langsung dihitung.</p>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>Produk</h2><button type="button" id="new">Produk baru</button></div><div class="sub" id="cur" style="margin:0 0 4px">Produk baru</div>
+<label for="nm">Nama produk</label><input id="nm" placeholder="Contoh: Es kopi susu">
+<div class="row">
+<div><label for="yield">Hasil per resep (porsi)</label><input id="yield" type="number" inputmode="decimal" value="10" min="1"></div>
+<div><label for="mo">Target porsi terjual per bulan</label><input id="mo" type="number" inputmode="decimal" value="300" min="1"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Bahan</h2>
+<div id="ings"></div>
+<button class="p" id="add" type="button">+ Tambah bahan</button>
+</div>
+
+<div class="card">
+<h2>Biaya tambahan</h2><div class="sub" style="margin:0 0 8px">Tenaga kerja, bensin, parkir, dan lainnya. Pilih dihitung per porsi, per resep, atau per bulan.</div><div class="chips"><button type="button" data-pre="Tenaga kerja|bulan">+ Tenaga kerja</button><button type="button" data-pre="Bensin|bulan">+ Bensin</button><button type="button" data-pre="Parkir|bulan">+ Parkir</button><button type="button" data-pre="Kemasan|porsi">+ Kemasan</button><button type="button" data-pre="Gas/listrik|bulan">+ Gas/listrik</button><button type="button" data-pre="Sewa|bulan">+ Sewa</button></div><div id="exs"></div><button type="button" id="addx">+ Biaya lain</button></div><div class="card"><h2>Harga jual</h2>
+<div class="row">
+<div><label for="mg">Target laba (%)</label><input id="mg" type="number" inputmode="decimal" value="40" min="0" max="90"></div>
+<div><label for="fee">Potongan platform (%)</label><input id="fee" type="number" inputmode="decimal" value="0" min="0" max="50"></div>
+</div>
+<label for="ovr">Harga jual pilihanmu (Rp, opsional)</label><input id="ovr" type="number" inputmode="numeric" placeholder="Kosongkan untuk pakai saran">
+</div>
+
+<div class="res" aria-live="polite">
+<div class="l">HPP per porsi</div>
+<div class="big" id="hpp">Rp0</div>
+<div class="g">
+<div><span class="l">Saran harga jual</span><b id="sug">Rp0</b></div>
+<div><span class="l">Laba bersih per porsi</span><b id="profit">Rp0</b></div>
+<div><span class="l">Laba aktual</span><b id="mgr">0%</b></div>
+<div><span class="l">Bahan per porsi</span><b id="tot">Rp0</b></div>
+<div><span class="l">Biaya tambahan per porsi</span><b id="othv">Rp0</b></div>
+</div>
+<div id="note"></div>
+</div>
+
+<div class="card">
+<h2>Resep tersimpan</h2>
+<button class="p" id="save" type="button">Simpan resep ini</button>
+<div id="list" style="margin-top:8px"></div>
+</div>
+
+<div class="card"><h2>Nota transaksi</h2><label for="shop">Nama usaha</label><input id="shop" placeholder="Nama warung atau kafe"><label for="cust">Nama pelanggan (opsional)</label><input id="cust"><label for="np">Produk</label><select id="np"></select><div class="row"><div><label for="nq">Jumlah</label><input id="nq" type="number" inputmode="numeric" value="1" min="1"></div><div style="align-self:end"><button class="p" id="nadd" type="button" style="width:100%">Tambah ke nota</button></div></div><div class="nota" id="nota"></div><div style="margin-top:8px"><label for="pw">Ukuran kertas</label><select id="pw"><option value="">A4 / bawaan printer</option><option value="58mm">Struk 58 mm</option><option value="80mm">Struk 80 mm</option></select></div><div style="margin-top:8px;display:flex;gap:8px"><button class="p" type="button" id="nprint">Cetak nota</button><button type="button" id="nclr">Kosongkan nota</button></div><div class="sub" style="margin:8px 0 0">Hanya nota yang tercetak. Untuk printer Bluetooth, pilih printernya di jendela cetak Android (atau lewat aplikasi RawBT).</div></div>
+<script>
+var KEY='hpp-recipes-v1',ings=[{n:'',p:'',q:'',u:''}],recipes=[];
+var $=function(i){return document.getElementById(i)};
+var rp=function(n){return 'Rp'+Math.round(n||0).toLocaleString('id-ID')};
+var num=function(v){var x=parseFloat(v);return isNaN(x)?0:x};
+function load(){try{var r=localStorage.getItem(KEY);if(r)recipes=JSON.parse(r)||[]}catch(e){recipes=[]}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(recipes))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function icost(i){return num(i.q)>0?num(i.p)/num(i.q)*num(i.u):0}
+function renderIngs(){
+ $('ings').innerHTML=ings.map(function(g,k){return '<div class="ing"><div class="top"><input data-k="'+k+'" data-f="n" placeholder="Nama bahan" value="'+esc(g.n)+'"><button class="x" type="button" data-del="'+k+'" aria-label="Hapus bahan">Hapus</button></div>'+
+ '<div class="row3"><div><label>Harga beli (Rp)</label><input data-k="'+k+'" data-f="p" type="number" inputmode="numeric" value="'+esc(g.p)+'"></div>'+
+ '<div><label>Isi kemasan</label><input data-k="'+k+'" data-f="q" type="number" inputmode="decimal" placeholder="1000" value="'+esc(g.q)+'"></div>'+
+ '<div><label>Dipakai</label><input data-k="'+k+'" data-f="u" type="number" inputmode="decimal" placeholder="200" value="'+esc(g.u)+'"></div></div>'+
+ '<div class="cost"><span>Satuan sama, mis. gram atau ml</span><b id="c'+k+'">'+rp(icost(g))+'</b></div></div>'}).join('');
+}
+function calc(){
+ var tot=0;ings.forEach(function(g,k){var c=icost(g);tot+=c;var e=$('c'+k);if(e)e.textContent=rp(c)});
+ var y=Math.max(num($('yield').value),1),mo=Math.max(num($('mo').value),1),oth=0;exs.forEach(function(g){var a=num(g.a);oth+=g.b==='resep'?a/y:g.b==='bulan'?a/mo:a});$('othv').textContent=rp(oth);
+ var hpp=tot/y+oth,mg=num($('mg').value)/100,fee=num($('fee').value)/100;
+ var den=1-mg-fee,note='';
+ var sug=0;
+ if(den<=0.05){note='<div class="warn">Laba + potongan terlalu besar. Kecilkan salah satunya.</div>';sug=0}
+ else sug=Math.ceil(hpp/den/500)*500;
+ var price=num($('ovr').value)>0?num($('ovr').value):sug;
+ var profit=price*(1-fee)-hpp,actual=price>0?profit/price*100:0;
+ if(price>0&&profit<0)note+='<div class="warn">Harga jual di bawah HPP, kamu rugi per porsi.</div>';
+ cur={hpp:hpp,price:price};$('hpp').textContent=rp(hpp);$('sug').textContent=rp(sug);$('profit').textContent=rp(profit);
+ $('mgr').textContent=actual.toFixed(1).replace('.',',')+'%';$('tot').textContent=rp(tot/y);$('note').innerHTML=note;
+}
+function renderList(){renderNota();
+ $('list').innerHTML=recipes.length?recipes.map(function(r,k){return '<div class="saved"><div><b>'+esc(r.name||'Tanpa nama')+'</b><small>HPP '+rp(r.hpp)+' per porsi</small></div><div><button type="button" data-open="'+k+'">Buka</button> <button class="x" type="button" data-rm="'+k+'">Hapus</button></div></div>'}).join(''):'<div class="sub" style="margin:8px 0 0">Belum ada resep. Isi data lalu simpan.</div>';
+}
+document.addEventListener('input',function(e){
+ var t=e.target;if(t.dataset&&t.dataset.f){if(t.dataset.x!==undefined)exs[t.dataset.x][t.dataset.f]=t.value;else if(t.dataset.k!==undefined)ings[t.dataset.k][t.dataset.f]=t.value}
+ calc();
+});
+document.addEventListener('click',function(e){
+ var t=e.target;
+ if(t.id==='add'){ings.push({n:'',p:'',q:'',u:''});renderIngs();calc()}
+ if(t.dataset.del!==undefined){ings.splice(+t.dataset.del,1);if(!ings.length)ings.push({n:'',p:'',q:'',u:''});renderIngs();calc()}
+ if(t.id==='save'){
+  var hpp=num($('hpp').textContent.replace(/[^0-9]/g,''));
+  var o={id:curId||Date.now(),name:$('nm').value,yield:$('yield').value,mo:$('mo').value,mg:$('mg').value,fee:$('fee').value,ovr:$('ovr').value,ings:JSON.parse(JSON.stringify(ings)),exs:JSON.parse(JSON.stringify(exs)),hpp:cur.hpp,price:cur.price},ix=-1;recipes.forEach(function(r,k){if(r.id===o.id)ix=k});if(ix>=0)recipes[ix]=o;else recipes.unshift(o);curId=o.id;$('cur').textContent='Mengedit: '+(o.name||'Tanpa nama');
+  persist();renderList();
+ }
+ if(t.dataset.open!==undefined){
+  var r=recipes[+t.dataset.open];if(!r.id)r.id=Date.now();curId=r.id;$('cur').textContent='Mengedit: '+(r.name||'Tanpa nama');$('nm').value=r.name;$('yield').value=r.yield;$('mo').value=r.mo||300;$('mg').value=r.mg;$('fee').value=r.fee;$('ovr').value=r.ovr||'';exs=JSON.parse(JSON.stringify(r.exs||(num(r.oth)>0?[{n:'Biaya lain',a:r.oth,b:'porsi'}]:[])));renderExs();
+  ings=JSON.parse(JSON.stringify(r.ings));renderIngs();calc();window.scrollTo({top:0});
+ }
+ if(t.dataset.rm!==undefined){recipes.splice(+t.dataset.rm,1);persist();renderList()}
+});
+var cur={hpp:0,price:0},curId=null,exs=[],cart=[];
+function renderExs(){var L={porsi:'per porsi',resep:'per resep',bulan:'per bulan'};$('exs').innerHTML=exs.map(function(g,k){return '<div class="ing"><div class="top"><input data-x="'+k+'" data-f="n" placeholder="Nama biaya" value="'+esc(g.n)+'"><button class="x" type="button" data-delx="'+k+'">Hapus</button></div><div class="row"><input data-x="'+k+'" data-f="a" type="number" inputmode="numeric" placeholder="Jumlah (Rp)" value="'+esc(g.a)+'"><select data-x="'+k+'" data-f="b">'+Object.keys(L).map(function(o){return '<option value="'+o+'"'+(g.b===o?' selected':'')+'>'+L[o]+'</option>'}).join('')+'</select></div></div>'}).join('')}
+function renderNota(){var sel=$('np'),pv=sel.value;sel.innerHTML=recipes.filter(function(r){return r.price>0}).map(function(r){return '<option value="'+r.id+'">'+esc(r.name||'Tanpa nama')+' ('+rp(r.price)+')</option>'}).join('')||'<option value="">Simpan resep dulu</option>';if(pv)sel.value=pv;var tot=0,rows=cart.map(function(c){var s=c.price*c.q;tot+=s;return '<div class="r"><span>'+esc(c.name)+' x'+c.q+'</span><span>'+rp(s)+'</span></div>'}).join('')||'<div>Belum ada item</div>';$('nota').innerHTML='<div style="text-align:center"><b>'+esc($('shop').value||'Nota')+'</b><br>'+new Date().toLocaleString('id-ID')+'</div>'+($('cust').value?'<div>Pelanggan: '+esc($('cust').value)+'</div>':'')+'<hr>'+rows+'<hr><div class="r"><b>TOTAL</b><b>'+rp(tot)+'</b></div><div style="text-align:center;margin-top:6px">Terima kasih</div>'}
+function addEx(n,b){exs.push({n:n,a:'',b:b});renderExs();calc()}
+document.addEventListener('click',function(e){var t=e.target;
+ if(t.dataset.pre){var p=t.dataset.pre.split('|');addEx(p[0],p[1])}
+ if(t.id==='addx')addEx('','porsi');
+ if(t.dataset.delx!==undefined){exs.splice(+t.dataset.delx,1);renderExs();calc()}
+ if(t.id==='new'){ings=[{n:'',p:'',q:'',u:''}];exs=[];curId=null;$('nm').value='';$('yield').value=10;$('mo').value=300;$('mg').value=40;$('fee').value=0;$('ovr').value='';$('cur').textContent='Produk baru';renderIngs();renderExs();calc();window.scrollTo({top:0})}
+ if(t.id==='nadd'){var r=recipes.filter(function(x){return String(x.id)===$('np').value})[0],q=Math.max(num($('nq').value),1);if(r){cart.push({name:r.name||'Tanpa nama',price:r.price,q:q});renderNota()}}
+ if(t.id==='nclr'){cart=[];renderNota()}
+ if(t.id==='nprint'){if(!cart.length){alert('Tambahkan item ke nota dulu');return}var w=$('pw').value,st=$('pgs');if(!st){st=document.createElement('style');st.id='pgs';document.head.appendChild(st)}st.textContent=w?'@page{size:'+w+' auto;margin:2mm}':'@page{margin:12mm}';window.print()}
+});
+document.addEventListener('input',function(e){var i=e.target.id;if(i==='cust'||i==='shop'){if(i==='shop'){try{localStorage.setItem('hpp-shop',e.target.value)}catch(x){}}renderNota()}});
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+load();try{$('shop').value=localStorage.getItem('hpp-shop')||''}catch(e){}
+renderIngs();renderExs();renderList();calc();
+</script>
+</body>
+</html>
